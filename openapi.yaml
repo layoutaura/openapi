@@ -1,0 +1,674 @@
+openapi: 3.1.0
+info:
+  title: LayoutAura Notification Engine API
+  version: "2.0.0"
+  summary: Unified REST API for SMS, Email, Push Notifications, Templates, Subscribers, and Webhooks.
+  description: |
+    LayoutAura is a unified notification infrastructure platform for **SMS** (Android SIM Gateway, MSG91, Twilio, Fast2SMS),
+    **Email** (LayoutAura Sandbox `@la.layoutaura.com`, Resend, Brevo, MSG91 Email, Hostinger, Gmail, Custom SMTP),
+    **Push** (Web Push VAPID, Firebase FCM, Apple APNs), **Templates**, **Subscribers**, and **Webhooks** (Svix + HMAC-SHA256).
+
+    ### Authentication
+    Authenticate every server-to-server request using your App headers:
+    - `X-Client-Id: la_id_...`
+    - `X-Client-Secret: la_sec_...`
+
+    ### Rate Limits
+    - Send / dispatch endpoints: **600 req/min**
+    - General API calls: **1,200 req/min**
+    - Auth endpoints: **60 req/min**
+    Responses include `X-RateLimit-*` headers and `429 Retry-After` when exceeded.
+
+    ### Failover Priority Spec
+    See https://layoutaura.com/failover-spec.md for the open failover priority specification.
+  contact:
+    name: LayoutAura Support
+    email: business@layoutaura.com
+    url: https://layoutaura.com
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: https://layoutaura.com/api
+    description: Production API
+
+security:
+  - ClientIdAuth: []
+    ClientSecretAuth: []
+
+tags:
+  - name: Discovery
+    description: Channel & provider discovery endpoints for automation platforms (Integrately, Zapier, Make, n8n).
+  - name: SMS
+    description: Send SMS & OTP via Android SIM Gateway, MSG91, Twilio, or Fast2SMS with automatic failover.
+  - name: Email
+    description: Send transactional emails via Sandbox, Resend, Brevo, MSG91 Email, Hostinger, Gmail, or Custom SMTP.
+  - name: Push
+    description: Stateless (Mode 1) and User-Wise `user_id` (Mode 2) Web Push, FCM, and APNs delivery.
+  - name: Templates
+    description: Unified Email, SMS, and Universal templates.
+  - name: Subscribers
+    description: Managed audience contacts, topics, and preferences (separate from Push `user_id`).
+  - name: Webhooks
+    description: Real-time Svix + HMAC-SHA256 event webhooks.
+  - name: Integrations
+    description: Supabase Auth Hooks and automation integration helpers.
+
+components:
+  securitySchemes:
+    ClientIdAuth:
+      type: apiKey
+      in: header
+      name: X-Client-Id
+      description: App Client ID (`la_id_...`) from Dashboard → Settings.
+    ClientSecretAuth:
+      type: apiKey
+      in: header
+      name: X-Client-Secret
+      description: App Client Secret (`la_sec_...`) from Dashboard → Settings.
+
+  schemas:
+    OkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+    ErrorResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: Missing X-Client-Id / X-Client-Secret or session
+
+    SmsSendRequest:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+          description: Recipient phone number in E.164 format.
+          example: "+919876543210"
+        message:
+          type: string
+          description: SMS message body (required if no `template_id` or `msg91_template_id`).
+          example: "Your OTP is 4829"
+        template_id:
+          type: string
+          description: LayoutAura template UUID or slug.
+        msg91_template_id:
+          type: string
+          description: MSG91 DLT-approved Flow v5 template ID.
+        variables:
+          type: object
+          additionalProperties: true
+          example: { otp: "4829" }
+        device_id:
+          type: integer
+          description: Target a specific linked Android Gateway device ID.
+        sim_slot:
+          type: integer
+          enum: [1, 2]
+        from_number:
+          type: string
+        failover:
+          type: boolean
+          default: false
+          description: Automatically try backup providers on failure.
+        priority_order:
+          oneOf:
+            - type: array
+              items:
+                type: string
+                enum: [android_sms, msg91, twilio, fast2sms]
+            - type: string
+              const: auto
+          example: ["android_sms", "msg91", "twilio"]
+        device_priority_order:
+          oneOf:
+            - type: array
+              items:
+                type: string
+            - type: string
+              const: auto
+        sim_priority_order:
+          oneOf:
+            - type: array
+              items:
+                type: integer
+                enum: [1, 2]
+            - type: string
+              const: auto
+
+    EmailSendRequest:
+      type: object
+      required: [to]
+      properties:
+        to:
+          type: string
+          format: email
+          example: "user@example.com"
+        from_email:
+          type: string
+          format: email
+          example: "noreply@yourdomain.com"
+        from_name:
+          type: string
+          example: "LayoutAura"
+        subject:
+          type: string
+          example: "Welcome to LayoutAura!"
+        html:
+          type: string
+          example: "<p>Hello world</p>"
+        template_id:
+          type: string
+          description: LayoutAura email template UUID or slug.
+        msg91_template_id:
+          type: string
+          description: Existing MSG91 Email template slug/ID (for `/email/msg91/send`).
+        variables:
+          type: object
+          additionalProperties: true
+
+    PushSendRequest:
+      type: object
+      required: [title, body]
+      properties:
+        user_id:
+          type: string
+          description: Mode 2 — Your app user ID (independent of LayoutAura Subscribers).
+          example: "user_a"
+        platform:
+          type: string
+          enum: [web, android, ios]
+          description: Optional filter when sending via `user_id`.
+        token:
+          type: string
+          description: Mode 1 — Direct stateless FCM or APNs device token.
+        subscription:
+          type: object
+          description: Mode 1 — Direct stateless Web Push subscription object `{ endpoint, keys: { p256dh, auth } }`.
+        title:
+          type: string
+          example: "Order Shipped"
+        body:
+          type: string
+          example: "Your order #1045 is out for delivery!"
+        url:
+          type: string
+          format: uri
+          example: "https://yourapp.com/orders/1045"
+        failover:
+          type: boolean
+          default: false
+        priority_order:
+          type: array
+          items:
+            type: string
+            enum: [web_push, fcm, apns]
+          example: ["web_push", "fcm", "apns"]
+
+paths:
+  /health:
+    get:
+      tags: [Discovery]
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /channels:
+    get:
+      tags: [Discovery]
+      summary: List available channels and ready status
+      description: Returns `sms`, `email`, `push`, and `in_app` with their send/logs endpoints, providers, enabled_providers, and `is_ready` flag.
+      responses:
+        "200":
+          description: Channels returned
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /providers:
+    get:
+      tags: [Discovery]
+      summary: List all providers (optionally filtered by channel)
+      parameters:
+        - name: channel
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [sms, email, push, in_app]
+      responses:
+        "200":
+          description: Providers returned
+        "401":
+          description: Unauthorized
+        "422":
+          description: Invalid channel filter
+
+  /send:
+    post:
+      tags: [Discovery]
+      summary: Unified multi-channel send
+      responses:
+        "200":
+          description: Dispatched
+
+  /sms:
+    get:
+      tags: [SMS]
+      summary: List SMS delivery logs
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 100 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, dispatched, sent, failed] }
+      responses:
+        "200": { description: SMS logs list }
+
+  /sms/get:
+    get:
+      tags: [SMS]
+      summary: Get single SMS task by task_uuid
+      parameters:
+        - name: task_uuid
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: SMS task details }
+
+  /sms/android_sms/send:
+    post:
+      tags: [SMS]
+      summary: Send SMS via Android SIM Gateway
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SmsSendRequest" }
+      responses:
+        "200": { description: SMS queued }
+
+  /sms/android_sms/devices:
+    get:
+      tags: [SMS]
+      summary: List linked Android SMS Gateway devices and SIM slots
+      responses:
+        "200": { description: Devices list }
+
+  /sms/msg91/send:
+    post:
+      tags: [SMS]
+      summary: Send SMS via MSG91 Flow v5 (DLT)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SmsSendRequest" }
+      responses:
+        "200": { description: SMS sent }
+
+  /sms/msg91/otp/send:
+    post:
+      tags: [SMS]
+      summary: Send OTP via MSG91 v5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mobile]
+              properties:
+                mobile: { type: string, example: "+919876543210" }
+                template_id: { type: string }
+                otp_length: { type: integer, default: 6 }
+                otp_expiry: { type: integer, default: 15 }
+      responses:
+        "200": { description: OTP sent }
+
+  /sms/msg91/otp/verify:
+    post:
+      tags: [SMS]
+      summary: Verify OTP via MSG91 v5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mobile, otp]
+              properties:
+                mobile: { type: string, example: "+919876543210" }
+                otp: { type: string, example: "482910" }
+      responses:
+        "200": { description: OTP verification result }
+
+  /sms/twilio/send:
+    post:
+      tags: [SMS]
+      summary: Send SMS via Twilio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SmsSendRequest" }
+      responses:
+        "200": { description: SMS sent }
+
+  /sms/fast2sms/send:
+    post:
+      tags: [SMS]
+      summary: Send SMS via Fast2SMS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SmsSendRequest" }
+      responses:
+        "200": { description: SMS sent }
+
+  /sms/clear:
+    post:
+      tags: [SMS]
+      summary: Clear all SMS logs for this App
+      responses:
+        "200": { description: Cleared }
+
+  /email/sandbox/send:
+    post:
+      tags: [Email]
+      summary: Send Email via LayoutAura Sandbox (@la.layoutaura.com)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailSendRequest" }
+      responses:
+        "200": { description: Email sent }
+
+  /email/resend/send:
+    post:
+      tags: [Email]
+      summary: Send Email via Resend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailSendRequest" }
+      responses:
+        "200": { description: Email sent }
+
+  /email/brevo/send:
+    post:
+      tags: [Email]
+      summary: Send Email via Brevo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailSendRequest" }
+      responses:
+        "200": { description: Email sent }
+
+  /email/msg91/send:
+    post:
+      tags: [Email]
+      summary: Send Email via MSG91 Email API v5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailSendRequest" }
+      responses:
+        "200": { description: Email sent }
+
+  /email/msg91/templates:
+    get:
+      tags: [Email]
+      summary: List MSG91 Email account templates
+      responses:
+        "200": { description: Template list }
+
+  /email/msg91/templates/push:
+    post:
+      tags: [Email]
+      summary: Push a LayoutAura Email template to MSG91
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [template_uuid]
+              properties:
+                template_uuid: { type: string }
+      responses:
+        "200": { description: Template pushed }
+
+  /email/msg91/templates/import:
+    post:
+      tags: [Email]
+      summary: Import or link a MSG91 Email template ID into LayoutAura
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [msg91_template_id]
+              properties:
+                msg91_template_id: { type: string }
+                name: { type: string }
+                subject: { type: string }
+                body: { type: string }
+      responses:
+        "200": { description: Template imported }
+
+  /email/hostinger/send:
+    post:
+      tags: [Email]
+      summary: Send Email via Hostinger SMTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailSendRequest" }
+      responses:
+        "200": { description: Email sent }
+
+  /email/gmail/send:
+    post:
+      tags: [Email]
+      summary: Send Email via Gmail App Password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailSendRequest" }
+      responses:
+        "200": { description: Email sent }
+
+  /email/smtp/send:
+    post:
+      tags: [Email]
+      summary: Send Email via Custom SMTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailSendRequest" }
+      responses:
+        "200": { description: Email sent }
+
+  /email/clear:
+    post:
+      tags: [Email]
+      summary: Clear all Email logs for this App
+      responses:
+        "200": { description: Cleared }
+
+  /push/status:
+    get:
+      tags: [Push]
+      summary: Get Push provider configuration status and public VAPID key
+      responses:
+        "200": { description: Push status }
+
+  /push/web_push/generate:
+    post:
+      tags: [Push]
+      summary: 1-Click generate P-256 VAPID keys
+      responses:
+        "200": { description: Keys generated }
+
+  /subscribers/push-token:
+    post:
+      tags: [Push]
+      summary: Register a device token or Web Push subscription under user_id (Mode 2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [platform]
+              properties:
+                user_id: { type: string, example: "user_a" }
+                subscriber_uuid: { type: string }
+                platform: { type: string, enum: [web, android, ios] }
+                provider: { type: string, enum: [web_push, fcm, apns] }
+                token: { type: string }
+                subscription: { type: object }
+                device_label: { type: string }
+      responses:
+        "200": { description: Token saved }
+
+  /push/send:
+    post:
+      tags: [Push]
+      summary: Send Push notification (Mode 1 Direct or Mode 2 user_id)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PushSendRequest" }
+      responses:
+        "200": { description: Push dispatched }
+
+  /push/web_push/send:
+    post:
+      tags: [Push]
+      summary: Send Web Push (VAPID) notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PushSendRequest" }
+      responses:
+        "200": { description: Web Push dispatched }
+
+  /push/fcm/send:
+    post:
+      tags: [Push]
+      summary: Send Firebase FCM HTTP v1 notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PushSendRequest" }
+      responses:
+        "200": { description: FCM dispatched }
+
+  /push/apns/send:
+    post:
+      tags: [Push]
+      summary: Send Apple APNs HTTP/2 notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PushSendRequest" }
+      responses:
+        "200": { description: APNs dispatched }
+
+  /push:
+    get:
+      tags: [Push]
+      summary: List Push delivery logs
+      responses:
+        "200": { description: Push logs list }
+
+  /push/clear:
+    post:
+      tags: [Push]
+      summary: Clear all Push logs for this App
+      responses:
+        "200": { description: Cleared }
+
+  /templates:
+    get:
+      tags: [Templates]
+      summary: List Email, SMS, and Universal templates
+      responses:
+        "200": { description: Templates list }
+
+  /subscribers:
+    get:
+      tags: [Subscribers]
+      summary: List managed Subscribers
+      responses:
+        "200": { description: Subscribers list }
+
+  /topics:
+    get:
+      tags: [Subscribers]
+      summary: List Subscriber Topics
+      responses:
+        "200": { description: Topics list }
+
+  /webhooks:
+    get:
+      tags: [Webhooks]
+      summary: List App Webhooks
+      responses:
+        "200": { description: Webhooks list }
+
+  /integrations/supabase/config:
+    get:
+      tags: [Integrations]
+      summary: Get Supabase Auth Hook URLs for this App
+      responses:
+        "200": { description: Hook URLs }
+
+  /integrations/supabase/auth-sms:
+    post:
+      tags: [Integrations]
+      summary: Supabase Send SMS Auth Hook
+      responses:
+        "200": { description: OTP SMS dispatched }
+
+  /integrations/supabase/auth-email:
+    post:
+      tags: [Integrations]
+      summary: Supabase Send Email Auth Hook
+      responses:
+        "200": { description: Auth email dispatched }
