@@ -50,6 +50,8 @@ tags:
     description: Unified Email, SMS, and Universal templates.
   - name: Subscribers
     description: Managed audience contacts, topics, and preferences (separate from Push `user_id`).
+  - name: Contacts
+    description: Auto-saved recipient contacts and contact settings.
   - name: Webhooks
     description: Real-time Svix + HMAC-SHA256 event webhooks.
   - name: Integrations
@@ -672,3 +674,1113 @@ paths:
       summary: Supabase Send Email Auth Hook
       responses:
         "200": { description: Auth email dispatched }
+
+  /app/latest-apk:
+    get:
+      tags: [Integrations]
+      summary: App Latest Apk
+      security: []
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /contacts:
+    get:
+      tags: [Contacts]
+      summary: Contacts
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /contacts/clear:
+    post:
+      tags: [Contacts]
+      summary: Contacts Clear
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /contacts/delete:
+    post:
+      tags: [Contacts]
+      summary: Contacts Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /contacts/settings:
+    post:
+      tags: [Contacts]
+      summary: Contacts Settings
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email:
+    get:
+      tags: [Email]
+      summary: Email
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/connect:
+    post:
+      tags: [Email]
+      summary: Email Brevo Connect
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/domains:
+    get:
+      tags: [Email]
+      summary: Email Brevo Domains
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/domains/add:
+    post:
+      tags: [Email]
+      summary: Email Brevo Domains Add
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/domains/auto-dns:
+    post:
+      tags: [Email]
+      summary: Email Brevo Domains Auto Dns
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/domains/delete:
+    post:
+      tags: [Email]
+      summary: Email Brevo Domains Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/domains/get:
+    get:
+      tags: [Email]
+      summary: Email Brevo Domains Get
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/domains/verify:
+    post:
+      tags: [Email]
+      summary: Email Brevo Domains Verify
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/resend:
+    post:
+      tags: [Email]
+      summary: Email Brevo Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/brevo/status:
+    get:
+      tags: [Email]
+      summary: Email Brevo Status
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/delete:
+    post:
+      tags: [Email]
+      summary: Email Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/get:
+    get:
+      tags: [Email]
+      summary: Email Get
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/gmail/accounts:
+    get:
+      tags: [Email]
+      summary: Email Gmail Accounts
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/gmail/accounts/delete:
+    post:
+      tags: [Email]
+      summary: Email Gmail Accounts Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/gmail/accounts/save:
+    post:
+      tags: [Email]
+      summary: Email Gmail Accounts Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/gmail/accounts/test:
+    post:
+      tags: [Email]
+      summary: Email Gmail Accounts Test
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/gmail/resend:
+    post:
+      tags: [Email]
+      summary: Email Gmail Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/hostinger/accounts:
+    get:
+      tags: [Email]
+      summary: Email Hostinger Accounts
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/hostinger/accounts/delete:
+    post:
+      tags: [Email]
+      summary: Email Hostinger Accounts Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/hostinger/accounts/save:
+    post:
+      tags: [Email]
+      summary: Email Hostinger Accounts Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/hostinger/accounts/test:
+    post:
+      tags: [Email]
+      summary: Email Hostinger Accounts Test
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/hostinger/resend:
+    post:
+      tags: [Email]
+      summary: Email Hostinger Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/msg91/connect:
+    post:
+      tags: [Email]
+      summary: Email Msg91 Connect
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/msg91/disconnect:
+    post:
+      tags: [Email]
+      summary: Email Msg91 Disconnect
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/connect:
+    post:
+      tags: [Email]
+      summary: Email Resend Connect
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/domains:
+    get:
+      tags: [Email]
+      summary: Email Resend Domains
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/domains/add:
+    post:
+      tags: [Email]
+      summary: Email Resend Domains Add
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/domains/auto-dns:
+    post:
+      tags: [Email]
+      summary: Email Resend Domains Auto Dns
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/domains/delete:
+    post:
+      tags: [Email]
+      summary: Email Resend Domains Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/domains/get:
+    get:
+      tags: [Email]
+      summary: Email Resend Domains Get
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/domains/verify:
+    post:
+      tags: [Email]
+      summary: Email Resend Domains Verify
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/resend:
+    post:
+      tags: [Email]
+      summary: Email Resend Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/resend/status:
+    get:
+      tags: [Email]
+      summary: Email Resend Status
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/sandbox/claim:
+    post:
+      tags: [Email]
+      summary: Email Sandbox Claim
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/sandbox/status:
+    get:
+      tags: [Email]
+      summary: Email Sandbox Status
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/smtp/accounts:
+    get:
+      tags: [Email]
+      summary: Email Smtp Accounts
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/smtp/accounts/delete:
+    post:
+      tags: [Email]
+      summary: Email Smtp Accounts Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/smtp/accounts/save:
+    post:
+      tags: [Email]
+      summary: Email Smtp Accounts Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/smtp/accounts/test:
+    post:
+      tags: [Email]
+      summary: Email Smtp Accounts Test
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/smtp/resend:
+    post:
+      tags: [Email]
+      summary: Email Smtp Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/templates:
+    get:
+      tags: [Email]
+      summary: Email Templates
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/templates/delete:
+    get:
+      tags: [Email]
+      summary: Email Templates Delete
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/templates/get:
+    get:
+      tags: [Email]
+      summary: Email Templates Get
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /email/templates/save:
+    get:
+      tags: [Email]
+      summary: Email Templates Save
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /fallback:
+    get:
+      tags: [Discovery]
+      summary: Fallback
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /fallback/save:
+    post:
+      tags: [Discovery]
+      summary: Fallback Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /providers/save:
+    post:
+      tags: [Discovery]
+      summary: Providers Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /providers/toggle:
+    post:
+      tags: [Discovery]
+      summary: Providers Toggle
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /public/hostinger-plans:
+    get:
+      tags: [Integrations]
+      summary: Public Hostinger Plans
+      security: []
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /public/unsubscribe:
+    get:
+      tags: [Integrations]
+      summary: Public Unsubscribe
+      security: []
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /push/apns/connect:
+    post:
+      tags: [Push]
+      summary: Push Apns Connect
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /push/delete:
+    post:
+      tags: [Push]
+      summary: Push Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /push/fcm/connect:
+    post:
+      tags: [Push]
+      summary: Push Fcm Connect
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /sms/android_sms/resend:
+    post:
+      tags: [SMS]
+      summary: Sms Android Sms Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /sms/delete:
+    post:
+      tags: [SMS]
+      summary: Sms Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /sms/fast2sms/resend:
+    post:
+      tags: [SMS]
+      summary: Sms Fast2Sms Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /sms/msg91/resend:
+    post:
+      tags: [SMS]
+      summary: Sms Msg91 Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /sms/resend:
+    get:
+      tags: [SMS]
+      summary: Sms Resend
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /sms/twilio/resend:
+    post:
+      tags: [SMS]
+      summary: Sms Twilio Resend
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /stream:
+    get:
+      tags: [Integrations]
+      summary: Stream
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/categories:
+    get:
+      tags: [Subscribers]
+      summary: Subscribers Categories
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/categories/delete:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Categories Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/categories/save:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Categories Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/delete:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/fields:
+    get:
+      tags: [Subscribers]
+      summary: Subscribers Fields
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/fields/delete:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Fields Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/fields/save:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Fields Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/import:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Import
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/preferences:
+    get:
+      tags: [Subscribers]
+      summary: Subscribers Preferences
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/preferences/save:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Preferences Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/push-token/delete:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Push Token Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/push-tokens:
+    get:
+      tags: [Subscribers]
+      summary: Subscribers Push Tokens
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/save:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/send:
+    get:
+      tags: [Subscribers]
+      summary: Subscribers Send
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/settings:
+    get:
+      tags: [Subscribers]
+      summary: Subscribers Settings
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /subscribers/settings/save:
+    post:
+      tags: [Subscribers]
+      summary: Subscribers Settings Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /templates/delete:
+    post:
+      tags: [Templates]
+      summary: Templates Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /templates/get:
+    get:
+      tags: [Templates]
+      summary: Templates Get
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /templates/save:
+    post:
+      tags: [Templates]
+      summary: Templates Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /topics/delete:
+    post:
+      tags: [Subscribers]
+      summary: Topics Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /topics/save:
+    post:
+      tags: [Subscribers]
+      summary: Topics Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /topics/send:
+    post:
+      tags: [Subscribers]
+      summary: Topics Send
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /topics/subscribers:
+    get:
+      tags: [Subscribers]
+      summary: Topics Subscribers
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /topics/subscribers/add:
+    post:
+      tags: [Subscribers]
+      summary: Topics Subscribers Add
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /topics/subscribers/remove:
+    post:
+      tags: [Subscribers]
+      summary: Topics Subscribers Remove
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /webhooks/delete:
+    post:
+      tags: [Webhooks]
+      summary: Webhooks Delete
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /webhooks/portal:
+    get:
+      tags: [Webhooks]
+      summary: Webhooks Portal
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /webhooks/resend-sandbox:
+    post:
+      tags: [Webhooks]
+      summary: Webhooks Resend Sandbox
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /webhooks/save:
+    post:
+      tags: [Webhooks]
+      summary: Webhooks Save
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
+  /webhooks/test:
+    post:
+      tags: [Webhooks]
+      summary: Webhooks Test
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Success }
+        "401": { description: Unauthorized }
