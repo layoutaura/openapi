@@ -1735,27 +1735,6 @@ paths:
       responses:
         "200": { description: Success }
         "401": { description: Unauthorized }
-  /webhooks/portal:
-    get:
-      tags: [Webhooks]
-      summary: Webhooks Portal
-      responses:
-        "200": { description: Success }
-        "401": { description: Unauthorized }
-  /webhooks/resend-sandbox:
-    post:
-      tags: [Webhooks]
-      summary: Webhooks Resend Sandbox
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: true
-      responses:
-        "200": { description: Success }
-        "401": { description: Unauthorized }
   /webhooks/save:
     post:
       tags: [Webhooks]
